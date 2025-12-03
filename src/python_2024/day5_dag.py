@@ -1,6 +1,6 @@
 from functools import cmp_to_key
 from os.path import abspath, dirname
-from typing import List, Tuple
+from typing import List, Set, Tuple
 
 INPUT_FILE = abspath(dirname(abspath(__file__)) + "/../../input/2024/5-1.txt")
 
@@ -15,12 +15,16 @@ def get_input() -> Tuple["Graph", List]:
 
 
 class Node:
-    def __init__(self, value: int):
+    def __init__(self, id: str, value: int):
+        self.id = id
         self.value = value
         self.deps = set()
 
+    def __str__(self):
+        return f"{self.id} ({self.value}) <- {self.deps}"
+
     def add_dep(self, node: "Node"):
-        self.deps.add(node.value)
+        self.deps.add(node.id)
 
 
 class Graph:
@@ -28,15 +32,18 @@ class Graph:
         self.nodes = {}
         self.is_acyclic = is_acyclic
 
-    def __add_node(self, value: int):
-        if value not in self.nodes:
-            self.nodes[value] = Node(value)
+    def add_node(self, id: str, value: int = 0):
+        if id not in self.nodes:
+            self.nodes[id] = Node(id, value)
 
-    def add_edge(self, src: int, dst: int):
+    def get_deps(self, id: str) -> Set[str]:
+        return self.nodes[id].deps
+
+    def add_edge(self, src: str, dst: str):
         if src not in self.nodes:
-            self.__add_node(src)
+            self.add_node(src)
         if dst not in self.nodes:
-            self.__add_node(dst)
+            self.add_node(dst)
 
         if src in self.nodes[dst].deps:
             return True
@@ -47,11 +54,11 @@ class Graph:
 
         self.nodes[src].add_dep(self.nodes[dst])
         return True
-    
-    def has_edge(self, src: int, dst: int) -> bool:
+
+    def has_edge(self, src: str, dst: str) -> bool:
         return dst in self.nodes[src].deps
 
-    def __has_invalid_cycle(self, src: int, dst: int):
+    def __has_invalid_cycle(self, src: str, dst: str):
         if src not in self.nodes or dst not in self.nodes:
             raise ValueError(f"Node {src} or {dst} does not exist")
 
@@ -65,10 +72,12 @@ class Graph:
             if node in seen:
                 continue  # already handled
             seen.add(node)
+            if len(self.nodes[node].deps) == 0:
+                continue
             nodes_to_check.extend((d, [*steps, d]) for d in self.nodes[node].deps)
         return False
-    
-    def is_valid_ordering(self, path: List[int]) -> bool:
+
+    def is_valid_ordering(self, path: List[str]) -> bool:
         seen = set()
         for node_id in path:
             if node_id not in self.nodes:
@@ -77,13 +86,14 @@ class Graph:
                 return False
             seen.add(node_id)
         return True
-    
-    def order_dag_nodes(self) -> List[int]:
+
+    def order_dag_nodes(self) -> List[str]:
         if not self.is_acyclic:
             raise ValueError("Graph is not acyclic. Cannot order nodes.")
         seen = set()
         ordered_nodes = []
-        def visit_node(node_id: int):
+
+        def visit_node(node_id: str):
             if node_id in seen:
                 return
             seen.add(node_id)
@@ -91,10 +101,10 @@ class Graph:
                 visit_node(dep)
             ordered_nodes.append(node_id)
 
-        for node in self.nodes.values():
-            if node.value in seen:
+        for node_id in self.nodes.keys():
+            if node_id in seen:
                 continue
-            visit_node(node.value)
+            visit_node(node_id)
         return ordered_nodes
 
 
@@ -111,7 +121,16 @@ def part_two(dag: Graph, paths: List) -> int:
     for path in paths:
         if dag.is_valid_ordering(path):
             continue
-        sorted_path = sorted(path, key=cmp_to_key(lambda x, y: -1 if dag.has_edge(x, y) else 1 if dag.has_edge(y, x) else 0))
+        sorted_path = sorted(
+            path,
+            key=cmp_to_key(
+                lambda x, y: -1
+                if dag.has_edge(x, y)
+                else 1
+                if dag.has_edge(y, x)
+                else 0
+            ),
+        )
         mid_path_sum += sorted_path[len(sorted_path) // 2]
     return mid_path_sum
 
