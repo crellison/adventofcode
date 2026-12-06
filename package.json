@@ -3,14 +3,14 @@
   "version": "1.0.0",
   "description": "AoC Solutions in Node",
   "scripts": {
-    "start": "node src/advent.mjs"
+    "node": "node src/advent.mjs",
+    "ts": "bun src/advent.ts"
   },
   "author": "@crellison",
   "license": "ISC",
   "packageManager": "pnpm@12.26.0",
   "type": "module",
   "dependencies": {
-    "effect": "^4.2.0",
     "typescript": "^7.0.2"
   },
   "devDependencies": {
