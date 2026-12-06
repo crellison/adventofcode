@@ -1,26 +1,24 @@
 #!/usr/bin/python3
 
-from os.path import dirname, abspath, basename, exists
-from os import makedirs
-from sys import argv
+import re
 from glob import glob
-from re import match
+from os import makedirs
+from os.path import abspath, basename, dirname, exists
+from sys import argv, exit
 
 project_dir = dirname(dirname(abspath(__file__)))
-language, ext = ".*/([a-z]+)\.tmpl.*", ".*\.tmpl\.([a-z]+)$"
+TEMPLATE_RE = re.compile(r".*/([a-z]+)\.tmpl\.([a-z]+)$")
 
 templates = {
-    match(language, file)[1]: (match(ext, file)[1], file)
+    m[1]: (m[2], file)
     for file in glob(f"{project_dir}/templates/*.tmpl.*")
+    if (m := TEMPLATE_RE.match(file))
 }
 
 
 def apply_template(language: str, year: str, day: str, detail: str):
     """Creates a file for day and year with template"""
     (extension, template_path) = templates[language]
-    template_string = open(template_path).read()
-    templated_file = template_string.replace("${DAY}", day).replace("${YEAR}", year)
-
     inputs_dir = f"{project_dir}/input/{year}"
     makedirs(inputs_dir, exist_ok=True)
     out_file = f"src/{language}_{year}/day{day}_{detail}.{extension}"
@@ -28,8 +26,13 @@ def apply_template(language: str, year: str, day: str, detail: str):
 
     open(f"{inputs_dir}/{day}-1.txt", mode="w").close()
     open(f"{inputs_dir}/{day}-test.txt", mode="w").close()
-    with open(f"{project_dir}/{out_file}", mode="w") as file:
-        file.write(templated_file)
+
+    with open(template_path) as template:
+        template_string = template.read()
+        templated_file = template_string.replace("${DAY}", day).replace("${YEAR}", year)
+
+        with open(f"{project_dir}/{out_file}", mode="w") as file:
+            file.write(templated_file)
 
 
 def check_exists(out_file: str):
@@ -49,7 +52,7 @@ def check_exists(out_file: str):
 def parse_argv():
     [language, year, day, detail] = argv[1:]
     if language not in templates:
-        raise Exception(
+        raise ValueError(
             f"Template for {language} not found in: {list(templates.keys())}"
         )
 
@@ -59,7 +62,7 @@ def parse_argv():
 if __name__ == "__main__":
     try:
         apply_template(*parse_argv())
-    except Exception as e:
+    except ValueError as e:
         print(e)
         print(f"\nUsage: $ python {basename(__file__)} language year day detail")
         exit()
