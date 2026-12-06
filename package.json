@@ -2,19 +2,21 @@
   "name": "adventofcode-ellison",
   "version": "1.0.0",
   "description": "AoC Solutions in Node",
+  "license": "ISC",
+  "author": "@crellison",
+  "type": "module",
   "scripts": {
     "node": "node src/advent.mjs",
-    "ts": "bun src/advent.ts"
+    "ts": "bun src/advent.ts",
+    "lint": "oxlint"
   },
-  "author": "@crellison",
-  "license": "ISC",
-  "packageManager": "pnpm@12.26.0",
-  "type": "module",
   "dependencies": {
     "typescript": "^7.0.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "bun": "^1.4.5"
-  }
+    "bun": "^1.4.5",
+    "oxlint": "^1.96.0"
+  },
+  "packageManager": "pnpm@12.26.0"
 }

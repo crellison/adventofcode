@@ -53,9 +53,13 @@ $ nimble run day_file
 
 ## Languages Used
 
-|year|language|
-|---|---|
-|2020|python|
-|2021|rust|
-|2022|nim|
-|2023|node|
+| year | language |
+| ---- | -------- |
+| 2020 | rust     |
+| 2020 | python   |
+| 2021 | rust     |
+| 2022 | nim      |
+| 2023 | node     |
+| 2024 | python   |
+| 2025 | node     |
+| 2026 | ts       |
